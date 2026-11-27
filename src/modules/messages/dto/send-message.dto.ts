@@ -1,18 +1,13 @@
-import {
-  requireBodyObject,
-  requireNonEmptyString,
-} from '../../shared/utils/validation';
+import { z } from 'zod';
+import { parseDto } from '../../shared/utils/validation';
 
-export interface SendMessageDto {
-  senderId: string;
-  text: string;
-}
+export const sendMessageSchema = z.object({
+  senderId: z.string().uuid(),
+  text: z.string().trim().min(1).max(4000),
+});
+
+export type SendMessageDto = z.infer<typeof sendMessageSchema>;
 
 export function parseSendMessageDto(body: unknown): SendMessageDto {
-  const record = requireBodyObject(body);
-
-  return {
-    senderId: requireNonEmptyString(record, 'senderId'),
-    text: requireNonEmptyString(record, 'text'),
-  };
+  return parseDto(sendMessageSchema, body);
 }

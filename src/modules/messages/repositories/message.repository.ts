@@ -37,7 +37,7 @@ export class MessageRepository {
     };
   }
 
-  async findById(chatId: string, messageId: string): Promise<MessageRecord | null> {
+  async findOne(chatId: string, messageId: string): Promise<MessageRecord | null> {
     const snapshot = await this.messagesCollection(chatId).doc(messageId).get();
     if (!snapshot.exists) {
       return null;
@@ -62,7 +62,8 @@ export class MessageRepository {
     };
   }
 
-  async listByChatId(chatId: string, limit: number): Promise<MessageRecord[]> {
+  async findAll(chatId: string, limit: number): Promise<MessageRecord[]> {
+    // Newest-first query, then reverse so the API returns oldest → newest.
     const snapshot = await this.messagesCollection(chatId)
       .orderBy('timestamp', 'desc')
       .limit(limit)

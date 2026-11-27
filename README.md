@@ -18,16 +18,16 @@ Layered modular design for scalability:
 
 ```text
 src/
+  composition/      # thin app composition root
   config/           # env + database
   http/             # parametric router
   lib/              # Firestore client
   middlewares/      # errors + JSON body parsing
   modules/
-    users/
-    chats/
-    messages/
+    users/          # users.module.ts wires user DI
+    chats/          # chats.module.ts wires chat DI
+    messages/       # messages.module.ts wires message DI
   routes/
-  migrations/
 ```
 
 ## Setup
@@ -37,7 +37,6 @@ cp .env.example .env
 # fill Postgres + GOOGLE_APPLICATION_CREDENTIALS
 
 npm install
-npm run migration:run   # optional; also runs on server start
 npm run dev
 ```
 
@@ -48,7 +47,7 @@ Health check: `GET http://localhost:3000/health`
 | Method | Path | Description |
 |--------|------|-------------|
 | `POST` | `/users` | Create user `{ displayName }` |
-| `POST` | `/chat/create` | Create or get 1:1 chat `{ userAId, userBId }` → `{ chatId }` |
+| `POST` | `/chat/create` | Create chat by type `{ type, memberIds, name? }` → `{ chatId, type }` |
 | `POST` | `/chat/:chatId/message/send` | Send message `{ senderId, text }` |
 | `GET` | `/chat/:chatId/messages?limit=50` | List messages (oldest→newest of latest N) |
 | `POST` | `/chat/:chatId/message/:messageId/read` | Mark read `{ userId }` |
@@ -66,4 +65,4 @@ chats/{chatId}/lastSeen/{userId}
 ## Notes
 
 - Do not commit `.env` or `service-account.json`
-- `synchronize` is disabled; schema changes go through migrations
+- Schema is synced from TypeORM entities (`synchronize: true`)

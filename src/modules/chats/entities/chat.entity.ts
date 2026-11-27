@@ -18,6 +18,10 @@ export class Chat {
   @Column({ type: 'varchar', length: 20 })
   type!: ChatType;
 
+  @Column({ type: 'varchar', length: 120, nullable: true })
+  name!: string | null;
+
+  // Unique for direct chats only; null for groups.
   @Index({ unique: true })
   @Column({ type: 'varchar', length: 100, nullable: true })
   pairKey!: string | null;

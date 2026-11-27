@@ -1,16 +1,12 @@
-import {
-  requireBodyObject,
-  requireNonEmptyString,
-} from '../../shared/utils/validation';
+import { z } from 'zod';
+import { parseDto } from '../../shared/utils/validation';
 
-export interface MarkReadDto {
-  userId: string;
-}
+export const markReadSchema = z.object({
+  userId: z.string().uuid(),
+});
+
+export type MarkReadDto = z.infer<typeof markReadSchema>;
 
 export function parseMarkReadDto(body: unknown): MarkReadDto {
-  const record = requireBodyObject(body);
-
-  return {
-    userId: requireNonEmptyString(record, 'userId'),
-  };
+  return parseDto(markReadSchema, body);
 }

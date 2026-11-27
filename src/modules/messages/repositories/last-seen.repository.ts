@@ -13,7 +13,7 @@ export class LastSeenRepository {
     return getFirestore().collection('chats').doc(chatId).collection('lastSeen');
   }
 
-  async upsert(
+  async update(
     chatId: string,
     userId: string,
     messageId: string,

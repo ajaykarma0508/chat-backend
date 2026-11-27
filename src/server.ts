@@ -5,7 +5,9 @@ import type { Server } from 'http';
 import { createApp } from './app';
 import { closeDatabase, initializeDatabase } from './config/database';
 import { env } from './config/env';
+import { createAppControllers } from './composition/create-app';
 import { closeFirestore, initializeFirestore } from './lib/firestore-client';
+import { createRouter } from './routes';
 
 let server: Server | undefined;
 let isShuttingDown = false;
@@ -19,7 +21,9 @@ async function start(): Promise<void> {
   await initializeFirestore();
   console.log('Firestore client initialized');
 
-  server = createApp();
+  const controllers = createAppControllers();
+  const router = createRouter(controllers);
+  server = createApp(router);
 
   await new Promise<void>((resolve, reject) => {
     server!.once('error', reject);

@@ -11,6 +11,7 @@ function compilePath(path: string): { regexp: RegExp; paramNames: string[] } {
   const pattern = path
     .split('/')
     .map((segment) => {
+      // Convert "/chat/:chatId" into a capture group for params.
       if (segment.startsWith(':')) {
         paramNames.push(segment.slice(1));
         return '([^/]+)';

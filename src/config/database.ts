@@ -1,4 +1,3 @@
-import path from 'path';
 import { DataSource } from 'typeorm';
 import { ChatMember } from '../modules/chats/entities/chat-member.entity';
 import { Chat } from '../modules/chats/entities/chat.entity';
@@ -12,24 +11,23 @@ export const AppDataSource = new DataSource({
   username: env.database.username,
   password: env.database.password,
   database: env.database.name,
-  synchronize: false,
+  synchronize: true,
   logging: env.nodeEnv === 'development',
   entities: [User, Chat, ChatMember],
-  migrations: [path.join(__dirname, '..', 'migrations', '*.{ts,js}')],
 });
 
 export async function initializeDatabase(): Promise<DataSource> {
-  if (!AppDataSource.isInitialized) {
-    try {
-      await AppDataSource.initialize();
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      throw new Error(`Failed to initialize PostgreSQL connection: ${message}`);
-    }
+  if (AppDataSource.isInitialized) {
+    return AppDataSource;
   }
 
-  await AppDataSource.runMigrations();
-  return AppDataSource;
+  try {
+    await AppDataSource.initialize();
+    return AppDataSource;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    throw new Error(`Failed to initialize PostgreSQL connection: ${message}`);
+  }
 }
 
 export async function closeDatabase(): Promise<void> {

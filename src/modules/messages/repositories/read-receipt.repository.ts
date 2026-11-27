@@ -12,11 +12,12 @@ export class ReadReceiptRepository {
     return getFirestore().collection('chats').doc(chatId).collection('readReceipts');
   }
 
-  async markRead(
+  async update(
     chatId: string,
     messageId: string,
     userId: string,
   ): Promise<ReadReceiptRecord> {
+    // One receipt doc per (message, user) pair.
     const receiptId = `${messageId}_${userId}`;
     const docRef = this.receiptsCollection(chatId).doc(receiptId);
     const readAt = new Date().toISOString();

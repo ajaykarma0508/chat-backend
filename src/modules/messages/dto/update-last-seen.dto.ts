@@ -1,18 +1,13 @@
-import {
-  requireBodyObject,
-  requireNonEmptyString,
-} from '../../shared/utils/validation';
+import { z } from 'zod';
+import { parseDto } from '../../shared/utils/validation';
 
-export interface UpdateLastSeenDto {
-  userId: string;
-  messageId: string;
-}
+export const updateLastSeenSchema = z.object({
+  userId: z.string().uuid(),
+  messageId: z.string().uuid(),
+});
+
+export type UpdateLastSeenDto = z.infer<typeof updateLastSeenSchema>;
 
 export function parseUpdateLastSeenDto(body: unknown): UpdateLastSeenDto {
-  const record = requireBodyObject(body);
-
-  return {
-    userId: requireNonEmptyString(record, 'userId'),
-    messageId: requireNonEmptyString(record, 'messageId'),
-  };
+  return parseDto(updateLastSeenSchema, body);
 }
